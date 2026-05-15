@@ -1,0 +1,574 @@
+/* ============================================================
+   GLOBAL RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: #4a3f5c;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #e0f7fa, #fce4ec, #f3e5f5, #e0f7fa);
+  background-size: 400% 400%;
+  animation: bgShift 12s ease infinite;
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND GRADIENT
+   ============================================================ */
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ============================================================
+   SPARKLE CURSOR CANVAS (always on top)
+   ============================================================ */
+#sparkle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ============================================================
+   BACKGROUND PARTICLES (stars, hearts, bubbles)
+   ============================================================ */
+#bg-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-particle {
+  position: absolute;
+  font-size: 14px;
+  opacity: 0;
+  animation: floatParticle linear infinite;
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes floatParticle {
+  0%   { transform: translateY(100vh) translateX(0) scale(0.5); opacity: 0; }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.7; }
+  100% { transform: translateY(-10vh) translateX(40px) scale(1.1); opacity: 0; }
+}
+
+/* ============================================================
+   SAKURA PETALS
+   ============================================================ */
+#sakura-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.sakura {
+  position: absolute;
+  top: -30px;
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 30% 30%, #ffb6c1, #f8bbd0 60%, transparent);
+  border-radius: 50% 0 50% 50%;
+  opacity: 0.7;
+  animation: sakuraFall linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sakuraFall {
+  0%   { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0.8; }
+  100% { transform: translateY(110vh) rotate(720deg) translateX(80px); opacity: 0.2; }
+}
+
+/* ============================================================
+   PAGE SYSTEM
+   ============================================================ */
+.page {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.page--active {
+  display: block;
+  opacity: 1;
+}
+
+/* ============================================================
+   HEART BURST OVERLAY (page transition)
+   ============================================================ */
+#heart-burst-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle, #f48fb180, #f48fb1cc, #f48fb1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#heart-burst-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+.heart-burst-center {
+  font-size: 120px;
+  animation: heartBurstPulse 0.6s ease infinite alternate;
+}
+@keyframes heartBurstPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.5); filter: brightness(1.3); }
+}
+
+/* ============================================================
+   RAINBOW SHIMMER TEXT
+   ============================================================ */
+.rainbow-shimmer {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 700;
+  background: linear-gradient(
+    90deg,
+    #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb,
+    #d4fc79, #96e6a1, #fbc2eb, #a6c1ee,
+    #ff9a9e
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* ============================================================
+   BOBBING ANIMATION
+   ============================================================ */
+.bobbing {
+  animation: bob 3s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+/* ============================================================
+   WOBBLE ANIMATION
+   ============================================================ */
+.wobble {
+  animation: wobble 2.5s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(5deg); }
+  75%      { transform: rotate(-5deg); }
+}
+
+/* ============================================================
+   PAGE 1 — LANDING
+   ============================================================ */
+#page1 {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#page1.page--active { display: flex; }
+
+.page1-content {
+  text-align: center;
+  padding: 30px 20px;
+  position: relative;
+  z-index: 2;
+  animation: fadeInUp 1s ease forwards;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page1-content h1 {
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.subtitle {
+  font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+  color: #8e7aa5;
+  margin-bottom: 30px;
+}
+
+/* Main GIF */
+.main-gif-wrap {
+  max-width: 280px;
+  margin: 0 auto 30px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(244, 143, 177, 0.3);
+}
+
+/* CTA */
+.cta-label {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  color: #ce93d8;
+  margin-bottom: 12px;
+}
+
+.cta-btn {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.25rem;
+  padding: 16px 48px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #f48fb1, #00BCD4, #ce93d8, #f48fb1);
+  background-size: 300% 300%;
+  animation: gradientBtn 4s ease infinite, btnGlow 2s ease-in-out infinite alternate;
+  box-shadow: 0 0 20px rgba(244, 143, 177, 0.4), 0 0 40px rgba(0, 188, 212, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.cta-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 30px rgba(244, 143, 177, 0.6), 0 0 60px rgba(0, 188, 212, 0.4);
+}
+.cta-btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes gradientBtn {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes btnGlow {
+  from { box-shadow: 0 0 20px rgba(244, 143, 177, 0.4), 0 0 40px rgba(0, 188, 212, 0.2); }
+  to   { box-shadow: 0 0 35px rgba(244, 143, 177, 0.7), 0 0 70px rgba(206, 147, 216, 0.4); }
+}
+
+/* Corner GIFs */
+.corner-gif {
+  position: fixed;
+  bottom: 20px;
+  width: 120px;
+  z-index: 3;
+}
+.corner-gif--left  { left: 20px; }
+.corner-gif--right { right: 20px; }
+
+/* ============================================================
+   PAGE 2 — COMPLIMENT PAGE
+   ============================================================ */
+#page2 {
+  padding: 0;
+  position: relative;
+}
+#page2.page--active { display: block; }
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 80px 20px 50px;
+  position: relative;
+  z-index: 2;
+}
+.hero-title {
+  font-size: clamp(1.4rem, 4.5vw, 2.6rem);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.hero-sub {
+  font-size: clamp(1rem, 2.8vw, 1.3rem);
+  color: #8e7aa5;
+  margin-bottom: 40px;
+}
+
+/* Miku / Lubna Image */
+.miku-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 0 auto;
+}
+.miku-img {
+  width: clamp(160px, 40vw, 280px);
+  height: clamp(160px, 40vw, 280px);
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid transparent;
+  background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #00BCD4, #f48fb1, #ce93d8);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 0 30px rgba(0, 188, 212, 0.3), 0 0 60px rgba(244, 143, 177, 0.2);
+}
+
+/* Sparkle orbit around image */
+.sparkle-orbit {
+  position: absolute;
+  inset: -20px;
+  animation: orbitSpin 6s linear infinite;
+  pointer-events: none;
+}
+.sparkle-orbit span {
+  position: absolute;
+  font-size: 16px;
+  color: #00BCD4;
+  text-shadow: 0 0 8px #00BCD4;
+  animation: sparkleFlicker 1.5s ease-in-out infinite alternate;
+}
+.sparkle-orbit span:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+.sparkle-orbit span:nth-child(2) { bottom: 0; left: 50%; transform: translateX(-50%); animation-delay: 0.4s; color: #f48fb1; text-shadow: 0 0 8px #f48fb1; }
+.sparkle-orbit span:nth-child(3) { top: 50%; left: 0; transform: translateY(-50%); animation-delay: 0.8s; color: #ce93d8; text-shadow: 0 0 8px #ce93d8; }
+.sparkle-orbit span:nth-child(4) { top: 50%; right: 0; transform: translateY(-50%); animation-delay: 1.2s; }
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes sparkleFlicker {
+  from { opacity: 0.4; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1.3); }
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.section-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+  text-align: center;
+  color: #7c5ca3;
+  margin-bottom: 30px;
+}
+
+/* ============================================================
+   COMPLIMENT CARDS
+   ============================================================ */
+.cards-section {
+  padding: 40px 20px 60px;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  border: 2px solid transparent;
+  background-image: linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)),
+                    linear-gradient(135deg, #f48fb1, #00BCD4, #ce93d8);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 4px 24px rgba(244, 143, 177, 0.15), 0 2px 12px rgba(0, 188, 212, 0.1);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: cardIn 0.6s ease forwards;
+  animation-delay: calc(var(--i) * 0.15s);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 12px 40px rgba(244, 143, 177, 0.3), 0 8px 24px rgba(0, 188, 212, 0.2);
+}
+
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-emoji {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #5a4a6e;
+}
+
+/* ============================================================
+   GIF GALLERY
+   ============================================================ */
+.gallery-section {
+  padding: 40px 20px 60px;
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.gif-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.gif-cell {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(206, 147, 216, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  opacity: 0;
+  transform: scale(0.8);
+  animation: popIn 0.5s ease forwards;
+  animation-delay: calc(var(--gi, 0) * 0.12s);
+}
+.gif-cell:nth-child(1) { --gi: 0; }
+.gif-cell:nth-child(2) { --gi: 1; }
+.gif-cell:nth-child(3) { --gi: 2; }
+.gif-cell:nth-child(4) { --gi: 3; }
+.gif-cell:nth-child(5) { --gi: 4; }
+.gif-cell:nth-child(6) { --gi: 5; }
+.gif-cell:nth-child(7) { --gi: 6; }
+
+.gif-cell:hover {
+  transform: scale(1.05) rotate(1deg);
+  box-shadow: 0 8px 30px rgba(244, 143, 177, 0.35);
+}
+
+@keyframes popIn {
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ============================================================
+   CLOSING SECTION
+   ============================================================ */
+.closing-section {
+  text-align: center;
+  padding: 60px 20px 100px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.big-heart {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+.pulse-heart {
+  animation: pulseHeart 1.5s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes pulseHeart {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
+}
+
+.closing-msg {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  color: #7c5ca3;
+  margin-bottom: 8px;
+}
+.closing-msg--sub {
+  font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  color: #a57cc4;
+  margin-bottom: 30px;
+}
+
+.glow-text {
+  text-shadow: 0 0 12px rgba(206, 147, 216, 0.5), 0 0 24px rgba(244, 143, 177, 0.3);
+}
+
+.closing-gif {
+  max-width: 200px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Rising hearts */
+#rising-hearts {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rising-heart {
+  position: absolute;
+  bottom: -30px;
+  font-size: 20px;
+  opacity: 0;
+  animation: riseHeart 4s ease-in infinite;
+}
+@keyframes riseHeart {
+  0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-200px) scale(1.2); opacity: 0; }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .gif-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .corner-gif {
+    width: 80px;
+    bottom: 10px;
+  }
+  .corner-gif--left  { left: 10px; }
+  .corner-gif--right { right: 10px; }
+}
+
+@media (max-width: 480px) {
+  .gif-grid {
+    grid-template-columns: 1fr;
+  }
+  .cta-btn {
+    padding: 14px 32px;
+    font-size: 1.05rem;
+  }
+}
