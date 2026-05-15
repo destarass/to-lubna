@@ -17,9 +17,7 @@ body {
   color: #4a3f5c;
   min-height: 100vh;
   overflow-x: hidden;
-  background: linear-gradient(135deg, #e0f7fa, #fce4ec, #f3e5f5, #e0f7fa);
-  background-size: 400% 400%;
-  animation: bgShift 12s ease infinite;
+  background: #ffffff;
 }
 
 /* ============================================================
